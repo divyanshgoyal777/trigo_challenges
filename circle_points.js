@@ -1,60 +1,64 @@
 const r = require("raylib");
 
-const HEIGHT = 400;
-const WIDTH = 400;
-const TITLE = "Circle Points";
-const FPS = 60
+const running = () => !r.WindowShouldClose();
 
-const circle = {
-    points: 12,
-    radius: 150,
-    x: 200,
-    y: 200
-}
+const setup = () => {
+  const screen = { height: 400, width: 400, title: "Circle Points", fps: 60 };
+  const circle = { points: 12, radius: 150, x: 200, y: 200 };
 
-function running() {
-    return !r.WindowShouldClose();
-}
+  r.SetTraceLogLevel(r.LOG_NONE);
+  r.InitWindow(screen.width, screen.height, screen.title);
+  r.SetTargetFPS(screen.fps);
 
-function setup() {
-    r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(HEIGHT, WIDTH, TITLE);
-    r.SetTargetFPS(FPS);
-}
+  return { screen, circle };
+};
 
-function drawCirclePoint(x, y) {
-    r.DrawCircle(x, y, 10, r.RED);
-}
+const calculateCirclePoint = (circle, index) => {
+  const gap = 360 / circle.points;
+  const angle = index * gap;
+  const radians = (angle * Math.PI) / 180;
 
-function update() { }
+  return {
+    x: circle.x + circle.radius * Math.cos(radians),
+    y: circle.y + circle.radius * Math.sin(radians),
+  };
+};
 
-function draw() {
-    r.BeginDrawing();
-    r.ClearBackground(r.BLACK);
+const drawCirclePoint = (x, y) => {
+  r.DrawCircle(x, y, 10, r.RED);
+};
 
-    r.DrawCircleLines(circle.x, circle.y, circle.radius, r.WHITE);
+const drawCircleOutline = (circle) => {
+  r.DrawCircleLines(circle.x, circle.y, circle.radius, r.WHITE);
+};
 
-    const gap = 360 / circle.points;
+const drawCirclePoints = (circle) => {
+  for (let i = 0; i < circle.points; i++) {
+    const point = calculateCirclePoint(circle, i);
+    drawCirclePoint(point.x, point.y);
+  }
+};
 
-    for (let i = 0; i < circle.points; i++) {
-        const angle = i * gap;
-        const radians = angle * Math.PI / 180;
-        const pointX = circle.x + circle.radius * Math.cos(radians);
-        const pointY = circle.y + circle.radius * Math.sin(radians);
-        drawCirclePoint(pointX, pointY);
-    }
+const update = () => {};
 
-    r.EndDrawing();
-}
+const draw = (world) => {
+  const { circle } = world;
 
-function teardown() {
-    r.CloseWindow();
-}
+  r.BeginDrawing();
+  r.ClearBackground(r.BLACK);
+
+  drawCircleOutline(circle);
+  drawCirclePoints(circle);
+
+  r.EndDrawing();
+};
+
+const teardown = () => r.CloseWindow();
 
 module.exports = {
-    running,
-    setup,
-    update,
-    draw,
-    teardown,
+  running,
+  setup,
+  update,
+  draw,
+  teardown,
 };

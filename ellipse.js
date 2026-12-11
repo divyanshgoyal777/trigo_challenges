@@ -1,88 +1,85 @@
 const r = require("raylib");
 
-const HEIGHT = 400;
-const WIDTH = 600;
-const TITLE = "Ellipse";
-const FPS = 60
+const running = () => !r.WindowShouldClose();
 
-const ellipse = {
-    hRadius: 200,
-    vRadius: 100,
-    x: 300,
-    y: 200,
-}
+const setup = () => {
+  const screen = { width: 600, height: 400, title: "Ellipse", fps: 60 };
+  const ellipse = { x: 300, y: 200, hRadius: 200, vRadius: 100, step: 1 };
 
-function running() {
-    return !r.WindowShouldClose();
-}
+  r.SetTraceLogLevel(r.LOG_NONE);
+  r.InitWindow(screen.width, screen.height, screen.title);
+  r.SetTargetFPS(screen.fps);
 
-function setup() {
-    r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(WIDTH, HEIGHT, TITLE);
-    r.SetTargetFPS(FPS);
-}
+  return { screen, ellipse };
+};
 
-function update() { }
+const calculateFourMainPoints = (ellipse) => {
+  return {
+    left: { x: ellipse.x - ellipse.hRadius, y: ellipse.y },
+    right: { x: ellipse.x + ellipse.hRadius, y: ellipse.y },
+    top: { x: ellipse.x, y: ellipse.y - ellipse.vRadius },
+    bottom: { x: ellipse.x, y: ellipse.y + ellipse.vRadius },
+  };
+};
 
-function calcFourMainPoints(e) {
-    return {
-        left: { x: e.x - e.hRadius, y: e.y, },
-        right: { x: e.x + e.hRadius, y: e.y, },
-        top: { x: e.x, y: e.y - e.vRadius, },
-        bottom: { x: e.x, y: e.y + e.vRadius, }
-    }
-}
+const calculateEllipsePoints = (ellipse) => {
+  const points = [];
 
-function calcEllipsePoints(e) {
-    const points = [];
-    const gap = 1;
+  for (let angle = 0; angle < 360; angle += ellipse.step) {
+    const radians = (angle * Math.PI) / 180;
 
-    for (let i = 0; i < 360; i++) {
-        const angle = i * gap;
-        const radians = angle * Math.PI / 180;
-        const pointX = e.x + Math.cos(radians) * e.hRadius;
-        const pointY = e.y + Math.sin(radians) * e.vRadius;
+    const x = ellipse.x + Math.cos(radians) * ellipse.hRadius;
+    const y = ellipse.y + Math.sin(radians) * ellipse.vRadius;
 
-        points.push({ x: pointX, y: pointY });
-    }
-    return points;
-}
+    points.push({ x, y });
+  }
 
-function drawEllipsePoint(x, y) {
-    r.DrawCircle(x, y, 2, r.RED);
-}
+  return points;
+};
 
-function drawMainPoints(point) {
-    r.DrawCircle(point.x, point.y, 5, r.WHITE);
-}
+const drawEllipsePoint = (x, y) => {
+  r.DrawCircle(x, y, 2, r.RED);
+};
 
-function draw() {
-    r.BeginDrawing();
-    r.ClearBackground(r.BLACK);
+const drawEllipsePoints = (points) => {
+  for (const point of points) {
+    drawEllipsePoint(point.x, point.y);
+  }
+};
 
-    const points = calcEllipsePoints(ellipse);
+const drawMainPoint = (point) => {
+  r.DrawCircle(point.x, point.y, 5, r.WHITE);
+};
 
-    for (const point of points) {
-        drawEllipsePoint(point.x, point.y);
-    }
+const drawMainPoints = (mainPoints) => {
+  for (const key in mainPoints) {
+    drawMainPoint(mainPoints[key]);
+  }
+};
 
-    const mainPoints = calcFourMainPoints(ellipse);
+const update = () => {};
 
-    for (const key in mainPoints) {
-        drawMainPoints(mainPoints[key]);
-    }
+const draw = (world) => {
+  const { ellipse } = world;
 
-    r.EndDrawing();
-}
+  r.BeginDrawing();
+  r.ClearBackground(r.BLACK);
 
-function teardown() {
-    r.CloseWindow();
-}
+  const points = calculateEllipsePoints(ellipse);
+  drawEllipsePoints(points);
+
+  const mainPoints = calculateFourMainPoints(ellipse);
+  drawMainPoints(mainPoints);
+
+  r.EndDrawing();
+};
+
+const teardown = () => r.CloseWindow();
 
 module.exports = {
-    running,
-    setup,
-    update,
-    draw,
-    teardown,
+  running,
+  setup,
+  update,
+  draw,
+  teardown,
 };

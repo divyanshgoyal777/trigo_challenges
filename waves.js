@@ -1,95 +1,122 @@
 const r = require("raylib");
 
-const WIDTH = 600;
-const HEIGHT = 400;
-const TITLE = "Sine and Cosine Waves";
-const FPS = 60;
+const running = () => !r.WindowShouldClose();
 
-const originX = 50;
-const originY = 200;
+const setup = () => {
+  const screen = {
+    width: 600,
+    height: 400,
+    title: "Sine and Cosine Waves",
+    fps: 60,
+  };
 
-const graphWidth = 520;
-const graphHeight = 100;
-const step = 10;
+  const graph = {
+    originX: 50,
+    originY: 200,
+    width: 520,
+    height: 100,
+    step: 10,
+  };
 
-function running() {
-    return !r.WindowShouldClose();
-}
+  const waves = {
+    sine: { name: "Sine", color: r.BLUE, isSine: true },
+    cosine: { name: "Cosine", color: r.ORANGE, isSine: false },
+  };
 
-function setup() {
-    r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(WIDTH, HEIGHT, TITLE);
-    r.SetTargetFPS(FPS);
-}
+  const angles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2, 2 * Math.PI];
 
-function update() { }
+  r.SetTraceLogLevel(r.LOG_NONE);
+  r.InitWindow(screen.width, screen.height, screen.title);
+  r.SetTargetFPS(screen.fps);
 
-function getScreenPoint(angle, isSine) {
-    const value = isSine ? Math.sin(angle) : Math.cos(angle);
+  return { screen, graph, waves, angles };
+};
 
-    return {
-        x: originX + (angle / (2 * Math.PI)) * graphWidth,
-        y: originY - value * graphHeight
-    };
-}
+const getScreenPoint = (graph, angle, isSine) => {
+  const value = isSine ? Math.sin(angle) : Math.cos(angle);
 
-function drawWave(isSine, color) {
-    let previous = getScreenPoint(0, isSine);
+  return {
+    x: graph.originX + (angle / (2 * Math.PI)) * graph.width,
+    y: graph.originY - value * graph.height,
+  };
+};
 
-    for (let x = step; x <= graphWidth; x += step) {
-        const angle = (x / graphWidth) * 2 * Math.PI;
-        const current = getScreenPoint(angle, isSine);
+const drawAxes = (world) => {
+  const { screen, graph } = world;
+  const { originX, originY, height } = graph;
 
-        r.DrawLine(previous.x, previous.y, current.x, current.y, color);
-        previous = current;
-    }
-}
+  r.DrawLine(originX, 20, originX, screen.height - 20, r.WHITE);
+  r.DrawLine(originX, originY, screen.width - 20, originY, r.WHITE);
 
-function drawMarker(angle, isSine, color) {
-    const point = getScreenPoint(angle, isSine);
-    r.DrawCircle(Math.round(point.x), Math.round(point.y), 5, color);
-}
+  r.DrawText("1", originX - 20, originY - height - 8, 16, r.WHITE);
+  r.DrawText("0", originX - 20, originY - 8, 16, r.WHITE);
+  r.DrawText("-1", originX - 25, originY + height - 8, 16, r.WHITE);
+};
 
-function draw() {
-    r.BeginDrawing();
-    r.ClearBackground(r.BLACK);
+const drawWave = (graph, wave) => {
+  let previous = getScreenPoint(graph, 0, wave.isSine);
 
-    r.DrawLine(originX, 20, originX, HEIGHT - 20, r.WHITE);
-    r.DrawLine(originX, originY, WIDTH - 20, originY, r.WHITE);
+  for (let x = graph.step; x <= graph.width; x += graph.step) {
+    const angle = (x / graph.width) * 2 * Math.PI;
+    const current = getScreenPoint(graph, angle, wave.isSine);
 
-    r.DrawText("1", originX - 20, originY - graphHeight - 8, 16, r.WHITE);
-    r.DrawText("0", originX - 20, originY - 8, 16, r.WHITE);
-    r.DrawText("-1", originX - 25, originY + graphHeight - 8, 16, r.WHITE);
+    r.DrawLine(previous.x, previous.y, current.x, current.y, wave.color);
 
-    drawWave(true, r.BLUE);
-    drawWave(false, r.ORANGE);
+    previous = current;
+  }
+};
 
-    drawMarker(0, true, r.BLUE);
-    drawMarker(Math.PI, true, r.BLUE);
-    drawMarker(2 * Math.PI, true, r.BLUE);
-    drawMarker(Math.PI / 2, true, r.BLUE);
-    drawMarker(3 * Math.PI / 2, true, r.BLUE);
+const drawWaves = (world) => {
+  const { graph, waves } = world;
 
-    drawMarker(0, false, r.ORANGE);
-    drawMarker(Math.PI, false, r.ORANGE);
-    drawMarker(2 * Math.PI, false, r.ORANGE);
-    drawMarker(Math.PI / 2, false, r.ORANGE);
-    drawMarker(3 * Math.PI / 2, false, r.ORANGE);
+  drawWave(graph, waves.sine);
+  drawWave(graph, waves.cosine);
+};
 
-    r.DrawText("Sine", 500, 40, 18, r.BLUE);
-    r.DrawText("Cosine", 500, 65, 18, r.ORANGE);
+const drawMarker = (graph, angle, wave) => {
+  const point = getScreenPoint(graph, angle, wave.isSine);
 
-    r.EndDrawing();
-}
+  r.DrawCircle(Math.round(point.x), Math.round(point.y), 5, wave.color);
+};
 
-function teardown() {
-    r.CloseWindow();
-}
+const drawWaveMarkers = (graph, angles, wave) => {
+  for (const angle of angles) {
+    drawMarker(graph, angle, wave);
+  }
+};
+
+const drawAllMarkers = (world) => {
+  const { graph, angles, waves } = world;
+
+  drawWaveMarkers(graph, angles, waves.sine);
+  drawWaveMarkers(graph, angles, waves.cosine);
+};
+
+const drawLegend = (waves) => {
+  r.DrawText(waves.sine.name, 500, 40, 18, waves.sine.color);
+  r.DrawText(waves.cosine.name, 500, 65, 18, waves.cosine.color);
+};
+
+const update = () => {};
+
+const draw = (world) => {
+  r.BeginDrawing();
+  r.ClearBackground(r.BLACK);
+
+  drawAxes(world);
+  drawWaves(world);
+  drawAllMarkers(world);
+  drawLegend(world.waves);
+
+  r.EndDrawing();
+};
+
+const teardown = () => r.CloseWindow();
 
 module.exports = {
-    running,
-    setup,
-    update,
-    draw,
-    teardown,
+  running,
+  setup,
+  update,
+  draw,
+  teardown,
 };

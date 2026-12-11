@@ -1,22 +1,21 @@
-// const sketch = require("./sketch");
-// const sketch = require("./circle_points")
+// const sketch = require("./circle_points");
 // const sketch = require("./polygon");
 // const sketch = require("./waves");
 // const sketch = require("./ellipse");
-// const sketch = require("./angle")
-const sketch = require("./trig_pattern")
+// const sketch = require("./angle");
+const sketch = require("./trig_pattern");
 
-function loop() {
-    while (sketch.running()) {
-        sketch.update();
-        sketch.draw();
-    }
-}
+const loop = (world) => {
+  while (sketch.running()) {
+    sketch.update(world);
+    sketch.draw(world);
+  }
+};
 
-function main() {
-    sketch.setup();
-    loop();
-    sketch.teardown();
-}
+const main = () => {
+  const world = sketch.setup();
+  loop(world);
+  sketch.teardown();
+};
 
 main();

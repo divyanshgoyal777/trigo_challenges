@@ -1,64 +1,85 @@
 const r = require("raylib");
 
-const HEIGHT = 400;
-const WIDTH = 400;
-const TITLE = "Regular Polygon";
-const FPS = 60
+const running = () => !r.WindowShouldClose();
 
-const polygonX = 200;
-const polygonY = 200;
-const polygonRadius = 150;
-const polygonSides = 7;
+const setup = () => {
+  const screen = { height: 400, width: 400, title: "Regular Polygon", fps: 60 };
+  const polygon = { x: 200, y: 200, radius: 150, sides: 7 };
 
-function running() {
-    return !r.WindowShouldClose();
-}
+  r.SetTraceLogLevel(r.LOG_NONE);
+  r.InitWindow(screen.width, screen.height, screen.title);
+  r.SetTargetFPS(screen.fps);
 
-function setup() {
-    r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(HEIGHT, WIDTH, TITLE);
-    r.SetTargetFPS(FPS);
-}
+  return { screen, polygon };
+};
 
-function drawPolygonPoint(x, y) {
-    r.DrawCircle(x, y, 10, r.RED);
-}
+const calculatePolygonPoint = (polygon, index) => {
+  const gap = 360 / polygon.sides;
+  const angle = index * gap;
+  const radians = (angle * Math.PI) / 180;
 
-function update() { }
+  return {
+    x: polygon.x + polygon.radius * Math.cos(radians),
+    y: polygon.y + polygon.radius * Math.sin(radians),
+  };
+};
 
-function draw() {
-    r.BeginDrawing();
-    r.ClearBackground(r.BLACK);
+const calculateVertices = (polygon) => {
+  const vertices = [];
 
-    r.DrawCircleLines(polygonX, polygonY, polygonRadius, r.WHITE);
+  for (let i = 0; i < polygon.sides; i++) {
+    vertices.push(calculatePolygonPoint(polygon, i));
+  }
 
-    const gap = 360 / polygonSides;
-    const vertices = [];
+  return vertices;
+};
 
-    for (let i = 0; i < polygonSides; i++) {
-        const angle = i * gap;
-        const radians = angle * Math.PI / 180;
-        const pointX = polygonX + polygonRadius * Math.cos(radians);
-        const pointY = polygonY + polygonRadius * Math.sin(radians);
-        vertices[i] = { pointX, pointY };
-        drawPolygonPoint(pointX, pointY);
-    }
+const drawPolygonPoint = (x, y) => {
+  r.DrawCircle(x, y, 10, r.RED);
+};
 
-    for (let i = 0; i < vertices.length; i++) {
-        r.DrawLine(vertices[i].pointX, vertices[i].pointY, vertices[(i + 1) % vertices.length].pointX, vertices[(i + 1) % vertices.length].pointY, r.RED);
-    }
+const drawPolygonPoints = (vertices) => {
+  for (const vertex of vertices) {
+    drawPolygonPoint(vertex.x, vertex.y);
+  }
+};
 
-    r.EndDrawing();
-}
+const drawPolygonOutline = (polygon) => {
+  r.DrawCircleLines(polygon.x, polygon.y, polygon.radius, r.WHITE);
+};
 
-function teardown() {
-    r.CloseWindow();
-}
+const drawPolygonLines = (vertices) => {
+  for (let i = 0; i < vertices.length; i++) {
+    const current = vertices[i];
+    const next = vertices[(i + 1) % vertices.length];
+
+    r.DrawLine(current.x, current.y, next.x, next.y, r.RED);
+  }
+};
+
+const update = () => {};
+
+const draw = (world) => {
+  const { polygon } = world;
+
+  r.BeginDrawing();
+  r.ClearBackground(r.BLACK);
+
+  const vertices = calculateVertices(polygon);
+
+  drawPolygonOutline(polygon);
+  drawPolygonLines(vertices);
+  drawPolygonPoints(vertices);
+
+  r.EndDrawing();
+};
+
+const teardown = () => r.CloseWindow();
 
 module.exports = {
-    running,
-    setup,
-    update,
-    draw,
-    teardown,
+  running,
+  setup,
+  update,
+  draw,
+  teardown,
 };
